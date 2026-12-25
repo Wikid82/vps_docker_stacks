@@ -46,7 +46,7 @@ services:
     cpus: 1.0
 
   profilarr:
-    image: ghcr.io/dictionarry-hub/profilarr:latest
+    image: ghcr.io/dictionarry-hub/profilarr:latest@sha256:352e42dec74ecfd68d13bb198fbc6d9346e3a8c55003026e1814e59319a2176d
     container_name: profilarr
     userns_mode: "host"
     networks:
