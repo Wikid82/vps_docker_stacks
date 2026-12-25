@@ -119,7 +119,7 @@ services:
           - vps
 
   stirling-pdf:
-    image: docker.stirlingpdf.com/stirlingtools/stirling-pdf:latest-fat
+    image: stirlingtools/stirling-pdf:latest-fat@sha256:64f0e6ba4b265279c1eb66acde1c65fc37de5806e0bab2a39b4c1a441766e8b1
     container_name: stirling_pdf
     networks:
       - vps
