@@ -19,7 +19,7 @@ services:
 
 
   giftmanager:
-    image: icbest/giftmanager:latest
+    image: icbest/giftmanager:latest@sha256:9ed169e4dd607512bdaeaf1b4255ec0d29070db2e177371d2a439fdd7b569f7e
     container_name: giftmanager
     networks:
         - vps
