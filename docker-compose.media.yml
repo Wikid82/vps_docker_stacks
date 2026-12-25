@@ -161,7 +161,7 @@ services:
 
 
   fileflows-forge:
-      image: revenz/fileflows-forge:latest
+      image: revenz/fileflows-forge:latest@sha256:60f4dafa5a21a2888acc4aa353ad22ad12574594d8f485b20909898952d81b2c
       container_name: fileflows-forge
       restart: unless-stopped
       mem_limit: 2g
