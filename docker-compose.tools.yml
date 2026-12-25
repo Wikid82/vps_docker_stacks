@@ -1,7 +1,7 @@
 services:
 
   actual_budget:
-    image: ghcr.io/actualbudget/actual-server:latest
+    image: actualbudget/actual-server:latest@sha256:8d54b6672b0f006b24280899baa16feb84f68b4e79b14040aaaed4227ebe3316
     container_name: actual_budget
     restart: unless-stopped
     networks:
