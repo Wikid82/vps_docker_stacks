@@ -69,7 +69,7 @@ services:
 
   mealie:
       container_name: mealie
-      image: ghcr.io/mealie-recipes/mealie:latest
+      image: ghcr.io/mealie-recipes/mealie:latest@sha256:43e341f29ce3929e90ba3492e6f72046793bb18833d81138b0b0149903882392
       networks:
         - vps
       restart: unless-stopped
@@ -93,7 +93,7 @@ services:
 
 
   prunemate:
-        image: anoniemerd/prunemate:latest  # Supports amd64 and arm64
+        image: anoniemerd/prunemate:latest@sha256:e18233c23046fc5632617f8d13750897b001b20dc1c78693131ea2955208f0c6  # Supports amd64 and arm64
         container_name: prunemate
         ports:
           - "7676:8080"
