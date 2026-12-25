@@ -85,7 +85,7 @@ services:
 
 
   tautulli:
-    image: ghcr.io/tautulli/tautulli:latest
+    image: ghcr.io/tautulli/tautulli:latest@sha256:71a5a49191817b7704029d1ffe3daac1195c556c989dc2c6e62373d88a80c10e
     container_name: tautulli
     networks:
       - vps
