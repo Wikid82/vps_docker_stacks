@@ -1,0 +1,110 @@
+services:
+
+
+  charon:
+    image: styxworks/charon:dev
+    container_name: charon-dev
+    # To run the container as a non-root host-mapped user, set PUID/PGID in /home/jeremy/docker/.env
+    # and (optionally) uncomment the following `user:` line after you have migrated the volume ownership.
+    user: "0:0"
+    networks:
+      - vps
+    restart: unless-stopped
+    ports:
+      - "80:80"        # HTTP (Caddy proxy)
+      - "443:443"      # HTTPS (Caddy proxy)
+      - "443:443/udp"
+#      - "2026:2019"    # HTTP/3 (Caddy proxy)
+      - "8787:8080"    # Management UI (Charon)
+#      - "2345:2345"    # Delve Debugger
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - CHARON_ENV=development
+      - CHARON_DEBUG=1
+      # "What's New" changelog popup testing (backend/internal/changelog):
+      # only honored when CHARON_ENV != production (true here). Overrides the
+      # version used for the /changelog/status check so the modal can be
+      # triggered without a real tagged release. Set higher than the highest
+      # "version" in the embedded backend/internal/changelog/data/changelog.json
+      # so every entry in that file counts as unseen.
+#      - CHARON_CHANGELOG_VERSION=0.46.0
+      - TZ=${TZ}
+      # Generate with: openssl rand -base64 32
+      - CHARON_ENCRYPTION_KEY=${CHARON_ENCRYPTION_KEY}
+      - CHARON_HTTP_PORT=8080
+      - CHARON_DB_PATH=/app/data/charon.db
+      - CHARON_FRONTEND_DIR=/app/frontend/dist
+#      - CHARON_CADDY_ADMIN_API=http://localhost:2019
+      - CHARON_CADDY_CONFIG_DIR=/app/data/caddy
+      - CHARON_CADDY_BINARY=caddy
+      - CHARON_IMPORT_CADDYFILE=/import/Caddyfile
+      - CHARON_IMPORT_DIR=/app/data/imports
+      - CHARON_ACME_STAGING=false
+#      - CHARON_SECURITY_CROWDSEC_MODE=local
+      - CHARON_SECURITY_CROWDSEC_API_URL=http://localhost:8085
+      - CHARON_SECURITY_CROWDSEC_API_KEY=${CHARON_SECURITY_CROWDSEC_API_KEY}
+      - CHARON_TRUSTED_PROXIES=172.18.0.1/32
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - seccomp:unconfined
+    volumes:
+      - /home/jeremy/docker/charon/data:/app/data
+      - /home/jeremy/docker/charon/data:/data
+      - /home/jeremy/docker/charon/chaddy/config:/config
+      # Docker socket for container discovery
+      # Note: The entrypoint dynamically adds the charon user to the host's docker group
+      #       This enables Docker integration while maintaining non-root execution
+      # IMPORTANT: /var/run/docker.sock is a leftover ROOT dockerd socket from
+      # before the migration to rootless Docker (systemd docker.socket/docker.service,
+      # still running, still empty of your actual containers). Your real containers
+      # live under the rootless daemon at ${DOCKER_SOCK} (confirmed via
+      # `docker context ls` -> active context "rootless"). Mount that instead so
+      # Charon sees the same containers `docker ps` does.
+#      - ${DOCKER_SOCK}:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:8080/api/v1/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 4m
+
+
+  orthrus:
+    image: styxworks/orthrus:dev
+    restart: unless-stopped
+    container_name: orthrus-dev
+    environment:
+#      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - ORTHRUS_SERVER_URL=${ORTHRUS_SERVER_URL}
+      - ORTHRUS_AGENT_ID=${ORTHRUS_AGENT_ID}
+      # The agent reads its key from the orthrus_auth_key file (a Compose secret, below) before it drops privileges.
+      # Save the key next to this file first: printf '%s' '<your-key>' > orthrus_auth_key && chmod 600 orthrus_auth_key
+      - ORTHRUS_AUTH_KEY_FILE=/run/secrets/orthrus_auth_key
+    secrets:
+      - orthrus_auth_key
+    volumes:
+      - ${DOCKER_SOCK}:/var/run/docker.sock:ro
+    networks:
+      - vps
+    healthcheck:
+      # Exec form: the image is scratch (no shell). Runs the agent binary in liveness-check mode.
+      test: ["CMD", "/orthrus-agent", "-healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    
+
+secrets:
+  orthrus_auth_key:
+    file: ./orthrus_auth_key
+
+networks:
+  vps:
+    external: true

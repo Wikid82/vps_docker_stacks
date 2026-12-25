@@ -1,0 +1,196 @@
+services:
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:develop
+    container_name: prowlarr
+    networks:
+      - vps
+    volumes:
+      - /home/jeremy/docker/prowlarr:/config
+    ports:
+      - 9696:9696
+    environment:
+      PGID: ${PGID}
+      PUID: ${PUID}
+      TZ: ${TZ}
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 512M
+    mem_limit: 512m
+    cpus: 0.5
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    init: true
+    networks:
+      - vps
+    ports:
+      - 5055:5055
+    environment:
+      PGID: ${PGID}
+      PUID: ${PUID}
+      TZ: ${TZ}
+    volumes:
+      - /home/jeremy/docker/seerr:/app/config
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+    mem_limit: 1g
+    cpus: 1.0
+
+  profilarr:
+    image: ghcr.io/dictionarry-hub/profilarr:latest
+    container_name: profilarr
+    userns_mode: "host"
+    networks:
+      - vps
+    ports:
+      - 6868:6868
+    environment:
+      PGID: 1001
+      PUID: 1001
+      TZ: America/New_York
+      PARSER_HOST: parser
+      PARSER_PORT: 5000
+      ORIGIN: https://profilarr.hatfieldhosted.com
+    volumes:
+      - /home/jeremy/docker/profilarrv2:/config
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 1536M
+    mem_limit: 1536m
+    cpus: 0.5
+#    depends_on:
+#      parser:
+#        condition: service_healthy
+
+  # Optional - only needed for CF/QP testing
+#  parser:
+#    image: ghcr.io/dictionarry-hub/profilarr-parser:latest
+#    container_name: profilarr-parser
+#    networks:
+#      - vps
+#    expose:
+#      - '5000'
+
+
+  tautulli:
+    image: ghcr.io/tautulli/tautulli:latest
+    container_name: tautulli
+    networks:
+      - vps
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 512M
+    mem_limit: 512m
+    cpus: 0.5
+    volumes:
+      - /home/jeremy/docker/tautulli:/config
+    environment:
+      PGID: ${PGID}
+      PUID: ${PUID}
+      TZ: ${TZ}
+    ports:
+      - 8181:8181
+
+
+  wizarr:
+    container_name: wizarr
+    image: ghcr.io/wizarrrr/wizarr:latest
+    networks:
+      - vps
+    ports:
+      - 5690:5690
+    volumes:
+      - /home/jeremy/docker/wizarr:/data
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 512M
+    mem_limit: 512m
+    cpus: 0.5
+    environment:
+#      - PGID=${PGID}
+#      - PUID=${PUID}
+      - TRUST_PROXY_HEADERS=true 
+      - TZ=${TZ}
+      - DISABLE_BUILTIN_AUTH=false #Set to true ONLY if you are using another auth provider (Authelia, Authentik, etc)
+
+  immaculaterr:
+    image: ohmzii/immaculaterr:latest
+    container_name: Immaculaterr
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c", "mkdir -p /app/apps/api/node_modules/@prisma/engines && chown -R app:app /app/apps/api/node_modules/@prisma/engines && exec /entrypoint.sh"]
+    networks:
+      - vps
+    ports:
+      - 5454:5454
+    environment:
+      HOST: 0.0.0.0
+      PORT: 5454
+      APP_DATA_DIR: /data
+      DATABASE_URL: file:/data/tcp.sqlite
+      PGID: ${PGID}
+      PUID: ${PUID}
+      TZ: ${TZ}
+    volumes:
+      - /home/jeremy/docker/immaculaterr:/data
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
+    mem_limit: 256m
+    cpus: 0.25
+
+
+  fileflows-forge:
+      image: revenz/fileflows-forge:latest
+      container_name: fileflows-forge
+      restart: unless-stopped
+      mem_limit: 2g
+      cpus: "1.0"
+      ports:
+        - 19201:19201
+      environment:
+        PGID: ${PGID}
+        PUID: ${PUID}
+        TZ: ${TZ}
+      networks:
+        - vps
+  #    blkio_config:
+  #      weight: 100            # default is 500; lower means lower priority
+  #      device_write_bps:
+  #        - path: /dev/disk/by-id/wwn-0x500a0751e99215aa   # root SSD (sda)
+  #          rate: "30mb"
+  #        - path: /dev/disk/by-id/wwn-0x5001b444a65389ae   # Downloads/FFTemp SSD (sdb)
+  #          rate: "30mb"
+  #        - path: /dev/disk/by-id/wwn-0x50014ee2bcd948f2   # Media1 (sdc)
+  #          rate: "30mb"
+  #        - path: /dev/disk/by-id/wwn-0x5000c500d431ee38   # Media3 (sdd)
+  #          rate: "30mb"
+  #        - path: /dev/disk/by-id/wwn-0x5000c500f756c8f9   # Media2 (sde)
+  #          rate: "30mb"
+      volumes:
+        - /home/jeremy/docker/forge:/app/data
+
+    
+networks:
+  vps:
+    name: vps

@@ -1,0 +1,162 @@
+services:
+
+  actual_budget:
+    image: ghcr.io/actualbudget/actual-server:latest
+    container_name: actual_budget
+    restart: unless-stopped
+    networks:
+      - vps
+    ports:
+      # Exposes port 5006 locally. Use 127.0.0.1 to protect it from the public internet.
+      - "5006:5006"
+    volumes:
+      # Persists server configurations and sqlite database files
+      - /home/jeremy/docker/actual_budget:/data
+    environment:
+      - ACTUAL_PORT=5006
+      # (Optional) Set your base URL if you encounter issues with reverse proxy paths
+      - ACTUAL_SERVER_URL=https://actualbudget.hatfieldhosted.com/
+
+  dockhand:
+    image: fnsys/dockhand:latest
+    container_name: dockhand
+    networks:
+        - vps
+    restart: unless-stopped
+    environment:
+      PGID: ${PGID}
+      PUID: ${PUID}
+      TZ: ${TZ}
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 512M
+    mem_limit: 512m
+    cpus: 0.5
+    ports:
+      - 3001:3000
+    volumes:
+      - ${DOCKER_SOCK}:/var/run/docker.sock      
+      - /home/jeremy/docker/dockhand:/app/data
+
+  giftmanager:
+    image: icbest/giftmanager:latest
+    container_name: giftmanager
+    networks:
+        - vps
+    ports:
+      - "5000:5000"
+    volumes:
+      - /home/jeremy/docker/giftmanager:/app/data/
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 512M
+    mem_limit: 512m
+    cpus: 0.5
+
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    networks:
+      - vps
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: homepage.hatfieldhosted.com # required, may need port. See gethomepage.dev/installation/#homepage_allowed_hosts
+      PGID: ${PGID}
+      PUID: ${PUID}
+      TZ: ${TZ}
+      HOMEPAGE_AUTH_PASSWORD: ${HOMEPAGE_AUTH_PASSWORD}
+      HOMEPAGE_AUTH_ENABLED: true
+      HOMEPAGE_AUTH_SECRET: ${HOMEPAGE_AUTH_SECRET}
+      HOMEPAGE_EXTERNAL_URL: https://homepage.hatfieldhosted.com
+      HOMEPAGE_MCP_ENABLED: "true"
+      HOMEPAGE_MCP_TOKEN: ${HOMEPAGE_MCP_TOKEN}
+      HOMEPAGE_MCP_ALLOW_WRITE: "true"
+    ports:
+      - 3000:3000
+    volumes:
+      - /home/jeremy/docker/homepage/config:/app/config
+      - ${DOCKER_SOCK}:/var/run/docker.sock:ro # optional, for docker integrations
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 512M
+    mem_limit: 512m
+    cpus: 0.5
+
+  mealie:
+      container_name: mealie
+      image: ghcr.io/mealie-recipes/mealie:latest
+      networks:
+        - vps
+      restart: unless-stopped
+      deploy:
+        resources:
+          limits:
+            cpus: '1.00'
+            memory: 1G
+      mem_limit: 1g
+      cpus: 1.0
+      volumes:
+        - /home/jeremy/docker/mealie:/app/data/
+      ports:
+        - 9925:9000
+      environment:
+        ALLOW_SIGNUP: "false"
+        LOG_LEVEL: "DEBUG"
+        PGID: ${PGID}
+        PUID: ${PUID}
+        TZ: ${TZ}
+
+
+  prunemate:
+        image: anoniemerd/prunemate:latest  # Supports amd64 and arm64
+        container_name: prunemate
+        ports:
+          - "7676:8080"
+        volumes:
+          - ${DOCKER_SOCK}:/var/run/docker.sock
+          - /home/jeremy/docker/prunemate/logs:/var/log
+          - /home/jeremy/docker/prunemate/config:/config
+        environment:
+          - PRUNEMATE_TZ=${TZ} # Change this to your desired timezone
+          - PRUNEMATE_TIME_24H=false #false for 12-Hour format (AM/PM)
+          # Optional: Enable authentication (generate hash with: docker run --rm anoniemerd/prunemate python prunemate.py --gen-hash "Swore5-Unfreeze9-Colt6-Drinking6-Chain2"
+          - PRUNEMATE_AUTH_USER=${PRUNEMATE_AUTH_USER}
+          - PRUNEMATE_AUTH_PASSWORD_HASH=${PRUNEMATE_AUTH_PASSWORD_HASH}
+        restart: unless-stopped
+        deploy:
+          resources:
+            limits:
+              cpus: '0.50'
+              memory: 512M
+        mem_limit: 512m
+        cpus: 0.5
+        networks:
+          - vps
+
+  stirling-pdf:
+    image: docker.stirlingpdf.com/stirlingtools/stirling-pdf:latest-fat
+    container_name: stirling_pdf
+    networks:
+      - vps
+    ports:
+      - '5885:8080'
+    volumes:
+      - /home/jeremy/docker/stirling-pdf/data/tessdata:/usr/share/tessdata  # OCR language files
+      - /home/jeremy/docker/stirling-pdf/data/configs:/configs               # Settings & database
+      - /home/jeremy/docker/stirling-pdf/data/logs:/logs                     # Application logs
+      - /home/jeremy/docker/stirling-pdf/data/pipeline:/pipeline             # Automation configs
+    environment:
+#      - SECURITY_ENABLELOGIN=false      # Opt out of login (default is true / enabled)
+      - SYSTEM_DEFAULTLOCALE=en-GB      # Default interface language
+    restart: unless-stopped
+
+networks:
+  vps:
+    name: vps

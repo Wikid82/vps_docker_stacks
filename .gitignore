@@ -1,0 +1,16 @@
+# Deny-by-default: ignore every top-level directory (service data, runtime
+# state, databases, caches) unless explicitly allowed below. This keeps the
+# repo limited to compose files and config, not container volumes.
+/*/
+
+# Explicitly track directories that hold config/scripts rather than data
+!/.claude/
+!/.vscode/
+
+# Secrets - never commit these
+.env
+orthrus_auth_key
+
+# Common cruft
+*.log
+.DS_Store
