@@ -23,7 +23,7 @@ services:
     cpus: 0.5
 
   seerr:
-    image: ghcr.io/seerr-team/seerr:latest@sha256:f027acb3697996850088bb65ce23ce0b501aae6e0425d102124ebd0124622fda
+    image: ghcr.io/seerr-team/seerr:latest@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2
     container_name: seerr
     init: true
     networks:
