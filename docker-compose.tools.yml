@@ -17,28 +17,6 @@ services:
       # (Optional) Set your base URL if you encounter issues with reverse proxy paths
       - ACTUAL_SERVER_URL=https://actualbudget.hatfieldhosted.com/
 
-  dockhand:
-    image: fnsys/dockhand:latest
-    container_name: dockhand
-    networks:
-        - vps
-    restart: unless-stopped
-    environment:
-      PGID: ${PGID}
-      PUID: ${PUID}
-      TZ: ${TZ}
-    deploy:
-      resources:
-        limits:
-          cpus: '0.50'
-          memory: 512M
-    mem_limit: 512m
-    cpus: 0.5
-    ports:
-      - 3001:3000
-    volumes:
-      - ${DOCKER_SOCK}:/var/run/docker.sock      
-      - /home/jeremy/docker/dockhand:/app/data
 
   giftmanager:
     image: icbest/giftmanager:latest

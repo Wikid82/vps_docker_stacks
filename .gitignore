@@ -15,3 +15,5 @@ orthrus_auth_key
 # Common cruft
 *.log
 .DS_Store
+docker-compose.komodo.yml
+docker-compose.dockhand.yml
