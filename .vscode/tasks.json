@@ -4,74 +4,74 @@
         {
             "label": "Docker Compose Pull",
             "type": "shell",
-            "command": "${workspaceFolder}/docker-compose-all.sh",
-            "args": ["pull"],
+            "command": "docker",
+            "args": ["compose", "-f", "docker-compose.charon.yml", "-f", "docker-compose.dockhand.yml", "pull"],
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "group": "build",
             "problemMatcher": [],
-            "detail": "Pulls the latest images for all services."
+            "detail": "Pulls the latest images for Charon and Dockhand."
         },
         {
             "label": "Docker Compose Up",
             "type": "shell",
-            "command": "${workspaceFolder}/docker-compose-all.sh",
-            "args": ["up", "-d", "--remove-orphans"],
+            "command": "docker",
+            "args": ["compose", "-f", "docker-compose.charon.yml", "-f", "docker-compose.dockhand.yml", "up", "-d", "--remove-orphans"],
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "group": "build",
             "problemMatcher": [],
-            "detail": "Starts all services in detached mode."
+            "detail": "Starts Charon and Dockhand in detached mode."
         },
         {
             "label": "Docker Compose Up & Build",
             "type": "shell",
             "command": "docker",
-            "args": ["compose", "up", "-d", "--build"],
+            "args": ["compose", "-f", "docker-compose.charon.yml", "-f", "docker-compose.dockhand.yml", "up", "-d", "--build"],
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "group": "build",
             "problemMatcher": [],
-            "detail": "Forces a rebuild and starts all services."
+            "detail": "Forces a rebuild and starts Charon and Dockhand."
         },
         {
             "label": "Docker Compose Down",
             "type": "shell",
             "command": "docker",
-            "args": ["compose", "down"],
+            "args": ["compose", "-f", "docker-compose.charon.yml", "-f", "docker-compose.dockhand.yml", "down"],
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "group": "build",
             "problemMatcher": [],
-            "detail": "Stops and removes all services."
+            "detail": "Stops and removes Charon and Dockhand."
         },
         {
             "label": "Docker Compose Restart",
             "type": "shell",
             "command": "docker",
-            "args": ["compose", "restart"],
+            "args": ["compose", "-f", "docker-compose.charon.yml", "-f", "docker-compose.dockhand.yml", "restart"],
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "group": "build",
             "problemMatcher": [],
-            "detail": "Restarts all services."
+            "detail": "Restarts Charon and Dockhand."
         },
         {
             "label": "Docker Compose Start",
             "type": "shell",
             "command": "docker",
-            "args": ["compose", "start"],
+            "args": ["compose", "-f", "docker-compose.charon.yml", "-f", "docker-compose.dockhand.yml", "start"],
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "group": "build",
             "problemMatcher": [],
-            "detail": "Starts existing containers for all services."
+            "detail": "Starts existing Charon and Dockhand containers."
         },
         {
             "label": "Start CPMP docker debug",
@@ -89,13 +89,13 @@
             "label": "Docker Compose Stop",
             "type": "shell",
             "command": "docker",
-            "args": ["compose", "stop"],
+            "args": ["compose", "-f", "docker-compose.charon.yml", "-f", "docker-compose.dockhand.yml", "stop"],
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "group": "build",
             "problemMatcher": [],
-            "detail": "Stops running containers without removing them."
+            "detail": "Stops running Charon and Dockhand containers without removing them."
         }
     ]
 }
